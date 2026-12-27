@@ -126,7 +126,7 @@ st.markdown("**3. Wann reicht der einfache Weg (ein s je Gruppe)?**")
 n_c = s.n if s.welt in C.IS_CONTAINER else 3000
 kind, text = ev.verdict_simple(ev.frozen_cell(C.WELT_C8, n_c, s.tau), ev.frozen_cell(C.WELT_C11, n_c, s.tau), s.tau, n_c)
 getattr(st, kind)(text)
-st.caption("Frage 3 rechnet immer im Container-Vehikel (bei einer anderen Welt in der Einstellung mit n = 3 000) und gilt nur dort: Kleinste Quadrate ± z·s mit einem s je Art ist dort so gut wie die Quantilregression, weil die Streuung der bekannten Art folgt.")
+st.caption("Frage 3 rechnet immer im Container-Vehikel (bei einer anderen Welt in der Einstellung mit n = 3 000) und gilt nur dort: Kleinste Quadrate ± z·s mit einem s je Art ist dort im Mittel je Art so gut wie die Quantilregression, weil die Streuung der bekannten Art folgt und die Log-Fehler etwa normalverteilt sind.")
 
 st.markdown("---")
 
@@ -183,7 +183,8 @@ st.markdown(
 | **Genug Daten für die Quantilregression** | Bei kleinem n streut die Gesamtüberdeckung stark von Stichprobe zu Stichprobe (Rohskala A, τ = 0,9, n = 30: 5. bis 95. Perzentil 0,762 bis 0,951); bei τ = 0,99 liegt sie bei n = 30 im Mittel bei 0,937 und erreicht erst bei n = 1 000 0,989. | Experiment 2 |
 | **Richtige Modellform der Quantilfunktion** | Wächst die Streuung quadratisch und wird eine Gerade angepasst, trifft auch die Quantilregression die obere Gruppe nicht (Rohskala B, n = 1 000, τ = 0,9: 0,869 statt 0,9, bei 0,946 in der mittleren Gruppe). | Rohskala B |
 | **Die Quantilregression repariert kein falsches Mittelwertmodell** | Fehlt ein Wochenend-Koeffizient je Art, bleiben einzelne Zellen Art × Wochenende bei beiden Verfahren daneben. | Container, 8 gegen 11 Parameter |
-| **Eine Gruppe mit bekannter Streuung** (Containerart) | Dann reicht Kleinste Quadrate ± z·s mit einem s je Art: kein Gewinn durch die Quantilregression. Das gilt nur, wenn die Gruppe die Streuung erklärt. | Experiment 1, Container |
+| **Eine Gruppe mit bekannter Streuung** (Containerart) | Dann reicht Kleinste Quadrate ± z·s mit einem s je Art: kein Gewinn durch die Quantilregression. Das gilt nur, wenn die Gruppe die Streuung erklärt und die Fehler (auf der Log-Skala) etwa normalverteilt sind. | Experiment 1, Container |
+| **Die Gerade im Vorlauf passt innerhalb einer Art** | Hier ist das verletzt: die log-Verweilzeit wächst gekrümmt mit dem Vorlauf. Nach Dritteln des Vorlaufs (kurz / mittel / lang) deckt die Quantilregression bei Export 0,920 / 0,839 / 0,928 und bei Umschlag 0,920 / 0,851 / 0,927 statt 0,9 (s je Art ähnlich). „Trifft je Art“ ist ein Mittel über die Art. | Container, τ = 0,9, n = 3 000, 8 Parameter, 40 Wiederholungen |
 | **Bedingte Überdeckung ist verteilungsfrei nicht zu garantieren** | Konforme Standardverfahren garantieren nur die Überdeckung im Mittel über die Merkmalswerte; bedingt auf einen einzelnen Punkt ist verteilungsfrei keine Garantie möglich (Foygel Barber u. a.), für vorab bekannte Gruppen gibt es gruppenweise Varianten; sie sind hier nicht nachgebaut. | Verweis, nicht gemessen |
 """
 )

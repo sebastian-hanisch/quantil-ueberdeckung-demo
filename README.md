@@ -9,7 +9,7 @@ Derselbe Mechanismus (lineare Quantilregression gegen eine Regel mit konstanter 
 
 ## Warum dieses Problem
 
-„Plane die Standzeit so, dass 90 % der Container bis dahin abgeholt sind“ ist eine Frage nach dem **0,9-Quantil der Verweilzeit eines Containers**, nicht nach dem Mittel. Mit Kleinsten Quadraten kommt man leicht zu `Vorhersage + z·s`, und im Mittel über alle Container liegt das nahe am Soll: bei den Containern deckt das Band gesamt 0,918 (Soll 0,9; Modell mit 8 Parametern, n = 3 000, τ = 0,9, Mittel über 40 Wiederholungen, wie alle Zahlen dieses Absatzes). **Je Art aber nicht**: die Leer-Container, die am stärksten streuen (log-Streuung 0,90 gegen 0,25 bei Export), bekommen nur 0,775, Export dagegen 0,992. Die Quantilregression trifft in jeder Art (0,896 bis 0,900), aber nur mit genug Daten und passender Modellform; und wo die Streuung einer **bekannten** Gruppe folgt, reicht schon Kleinste Quadrate mit einem s je Art (0,898 bis 0,900). Die Demo führt alle drei Aussagen mit ihren Voraussetzungen vor: Kernfragen vor dem Expander, zwei Experimente, ein Handbeispiel in Brüchen.
+„Plane die Standzeit so, dass 90 % der Container bis dahin abgeholt sind“ ist eine Frage nach dem **0,9-Quantil der Verweilzeit eines Containers**, nicht nach dem Mittel. Mit Kleinsten Quadraten kommt man leicht zu `Vorhersage + z·s`, und im Mittel über alle Container liegt das nahe am Soll: bei den Containern deckt das Band gesamt 0,918 (Soll 0,9; Modell mit 8 Parametern, n = 3 000, τ = 0,9, Mittel über 40 Wiederholungen, wie alle Zahlen dieses Absatzes). **Je Art aber nicht**: die Leer-Container, die am stärksten streuen (log-Streuung 0,90 gegen 0,25 bei Export), bekommen nur 0,775, Export dagegen 0,992. Die Quantilregression trifft in jeder Art (0,896 bis 0,900) im Mittel über die Art, aber nur mit genug Daten und passender Modellform: **innerhalb** von Export und Umschlag deckt sie nach Dritteln des Vorlaufs 0,839 bis 0,928 (B8). Und wo die Streuung einer **bekannten** Gruppe folgt und die Fehler (hier auf der Log-Skala) etwa normalverteilt sind, reicht schon Kleinste Quadrate mit einem s je Art (0,898 bis 0,900). Die Demo führt alle drei Aussagen mit ihren Voraussetzungen vor: Kernfragen vor dem Expander, zwei Experimente, ein Handbeispiel in Brüchen.
 
 ## Modell
 
@@ -107,7 +107,9 @@ n = 3 000, 40 Wiederholungen, Test auf 20 000 festen Testcontainern. Spalten: ge
 | Kleinste Quadrate roh ± z·s, ein s | 0,959 | 0,934 | 0,996 | 0,998 | 0,833 |
 | Quantilregression roh | 0,899 | 0,900 | 0,898 | 0,897 | 0,898 |
 
-Bei τ = 0,1: ein s gesamt 0,084 (je Art 0,142 / 0,009 / 0,035 / 0,237); auf der Rohskala deckt das Band bei Export und Umschlag **0,000** (die Untergrenze liegt unter 0). **Die Quantilregression ist hier kein Gewinn, sondern ein Umweg:** Kleinste Quadrate mit einem s je Art trifft in jeder Art so gut wie sie (n = 3 000, Modell mit 8 Parametern). **Bei n = 300** (100 Wiederholungen) streut die Quantilregression stärker: kleinster Artwert einer Wiederholung im Mittel 0,838 gegen 0,857 bei s je Art, Anteil der Wiederholungen mit einer Art unter 0,8: 18,0 % gegen 8,0 % (nur 100 Wiederholungen, Standardfehler bis etwa 4 Punkte: die Richtung gilt, die Größe ist ungenau). Das gilt, wenn die Streuung einer **bekannten Gruppe** folgt; bei stetiger oder in der Form unbekannter Streuung (Rohskala A, B) gewinnt die Quantilregression. Test: `test_claims.test_b8_*`.
+Bei τ = 0,1: ein s gesamt 0,084 (je Art 0,142 / 0,009 / 0,035 / 0,237); auf der Rohskala deckt das Band bei Export und Umschlag **0,000** (die Untergrenze liegt bei Umschlag bei 99,8 %, bei Export bei 69,4 % der Testcontainer unter 0, Mittel über 40 Wiederholungen; die übrigen Grenzen decken so wenig, dass auch Export gerundet 0,000 bleibt). **Die Quantilregression ist hier kein Gewinn, sondern ein Umweg:** Kleinste Quadrate mit einem s je Art trifft in jeder Art so gut wie sie (n = 3 000, Modell mit 8 Parametern). **Bei n = 300** (100 Wiederholungen) streut die Quantilregression stärker: kleinster Artwert einer Wiederholung im Mittel 0,838 gegen 0,857 bei s je Art, Anteil der Wiederholungen mit einer Art unter 0,8: 18,0 % gegen 8,0 % (nur 100 Wiederholungen, Standardfehler bis etwa 4 Punkte: die Richtung gilt, die Größe ist ungenau). Das gilt, wenn die Streuung einer **bekannten Gruppe** folgt und die Log-Fehler etwa normalverteilt sind (hier näherungsweise: der nicht angepasste Kundeneffekt kommt hinzu); bei stetiger oder in der Form unbekannter Streuung (Rohskala A, B) gewinnt die Quantilregression.
+
+**Innerhalb einer Art trifft keines der beiden Verfahren** (n = 3 000, τ = 0,9, 8 Parameter, 40 Wiederholungen): Die log-Verweilzeit wächst im Generator gekrümmt mit dem Vorlauf, das Modell ist im Vorlauf linear. Nach Dritteln des Vorlaufbereichs (kurz / mittel / lang) deckt die Quantilregression bei Export **0,920 / 0,839 / 0,928** und bei Umschlag **0,920 / 0,851 / 0,927**, Kleinste Quadrate mit einem s je Art bei Export 0,915 / 0,842 / 0,937 und bei Umschlag 0,915 / 0,852 / 0,932. Das „trifft je Art“ oben ist ein Mittel über die Art. Test: `test_claims.test_b8_*`.
 
 ### B9 Zellen Art × Wochenende: die Quantilregression repariert kein falsches Mittelwertmodell
 
@@ -158,10 +160,10 @@ Nur, soweit gelesen; es wird kein Wortlaut übernommen, nur Gleichungen und Befu
 
 ## Ehrliche Grenzen
 
-* **Normalverteilte Fehler, eine Krümmung.** Rohskala A mit linearer Streuung, B mit einer quadratischen; schiefe Fehler sind in dieser Demo nicht gemessen. Beim Median fällt „Vorhersage ± z·s“ auf die Vorhersage zusammen und trifft den Median nur, wenn Mittelwert und Median übereinstimmen (bei normalen Fehlern der Fall); bei schiefen Fehlern ist das eine offene Frage dieser Demo.
+* **Normalverteilte Fehler, eine Krümmung.** Rohskala A mit linearer Streuung, B mit einer quadratischen; in beiden sind die Fehler normalverteilt. Schiefe Fehler kommen nur in den Rohskala-Zeilen der Container vor (Verweilzeit in Tagen ist lognormal, B8). Beim Median fällt „Vorhersage ± z·s“ auf die Vorhersage zusammen und trifft den Median nur, wenn Mittelwert und Median übereinstimmen (bei normalen Fehlern der Fall): auf der Container-Rohskala deckt die Vorhersage 0,585 statt 0,5 (n = 3 000, 40 Wiederholungen).
 * **Container:** der Kunde (12 Cluster) bleibt unerklärte Streuung und ist nicht als Gruppe gemessen; es gibt keine Anpassung mit Kundenvariablen. Nur sechs Stufen (0,1 bis 0,99) und zwei Datenmengen (300, 3 000), 40 bzw. 100 Wiederholungen: Anteile haben einen Standardfehler bis etwa 0,08 (siehe oben).
 * **Kreuzen** ist nur an den zwei Randstellen x = 0 und x = 10 und nur für die Gerade in einem Merkmal geprüft.
-* **s je Art** (Teiler: Zahl der Container der Art, nicht n_Art − p) ist ein Verfahren dieser Demo, kein Standardverfahren; „es reicht“ gilt nur, wenn die Streuung einer bekannten Gruppe folgt.
+* **s je Art** (Teiler: Zahl der Container der Art, nicht n_Art − p) ist ein Verfahren dieser Demo, kein Standardverfahren; „es reicht“ gilt nur, wenn die Streuung einer bekannten Gruppe folgt und die Fehler (auf der Log-Skala) etwa normalverteilt sind.
 * **Wiederholungen aus der Datei:** `tests/test_claims.py` liest `que_frozen.json`; neu gerechnet werden nur zwei Zellen (Rohskala A n = 30, τ = 0,9; Container 8 Parameter n = 300, τ = 0,9). Die übrigen Zellen sind gegen die Datei, nicht gegen eine frische Rechnung geprüft; `python tools/que_make_frozen.py` erzeugt sie neu (282 s, ein Prozess).
 * **Handbeispiel:** die Überdeckung ist dort im Training gezählt (zehn Punkte), nicht gegen eine wahre Verteilung.
 * **Keine Neuheit:** nichts hier ist wissenschaftlich neu.
@@ -179,7 +181,7 @@ Nur, soweit gelesen; es wird kein Wortlaut übernommen, nur Gleichungen und Befu
 * **Oberfläche und Layout:** AppTest-Rauchtest (jeder Button, jeder Regler an den Grenzen, jede Welt, jede Menge, jede Stufe), Schnellstart oben in der Seitenleiste, aktives Preset hervorgehoben (jede Änderung eines Reglers hebt es auf), Footer, Laufzeit-Importe.
 * **Gegenprobe im Großen:** `python tools/que_gegenprobe.py` (300 Instanzen, B11).
 
-174 Tests (`pytest tests`).
+177 Tests (`pytest tests`).
 
 ## Dateistruktur
 

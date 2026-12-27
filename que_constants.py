@@ -116,7 +116,7 @@ PRESET_HELP = {
     "Von Hand (zehn Punkte)": "Zwei Gruppen mit je fünf Punkten, τ = 0,8: das Band mit einem gemeinsamen s deckt 5 von 5 und 3 von 5, zusammen 8 von 10.",
     "Container, 8 Parameter": "Verweilzeit-Container, n = 3 000, τ = 0,9, Modell mit einem Wochenend-Koeffizienten: ein gemeinsames s trifft die Leer-Container nicht.",
     "Container, Wochenende je Art": "Wie oben, aber mit einem Wochenend-Koeffizienten je Art (11 Parameter): das Wochenende wirkt im Generator nur bei Import und Leer.",
-    "Wenig Daten (n = 30)": "Rohskala A, nur 30 Beobachtungen: die Quantilregression trifft im Mittel, streut aber stark von Stichprobe zu Stichprobe.",
+    "Wenig Daten (n = 30)": "Rohskala A, nur 30 Beobachtungen: die Quantilregression deckt im Mittel 0,872 statt 0,9 und streut stark von Stichprobe zu Stichprobe.",
     "Hohe Stufe (τ = 0,99)": "Rohskala A, n = 30, τ = 0,99: oberhalb von τ = 0,9 braucht die Quantilregression sehr viel mehr Daten.",
     "Falsche Klasse (Rohskala B)": "Die Streuung wächst quadratisch, angepasst wird eine Gerade: auch die Quantilregression trifft die obere Gruppe nicht.",
     "Ohne Effekt (τ = 0,5)": "Beim Median fällt „Vorhersage ± z·s“ auf die Vorhersage zusammen (z = 0): beide Verfahren treffen in jeder Gruppe, hier ist nichts zu sehen.",

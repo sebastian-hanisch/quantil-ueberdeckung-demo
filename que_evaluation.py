@@ -273,7 +273,7 @@ def verdict_coverage(welt: str, tau: float, n: int, cell: dict | None) -> tuple[
         else:
             text += f"Auch die Quantilregression trifft nicht: {qr_txt}; die größte Abweichung einer Gruppe vom Soll ist {de(d_q)}."
         if g is not None and d_g <= C.TOL_OK and d_q <= C.TOL_OK:
-            text += f" Mit einem s je Art ({_groups_text(g, welt)}) trifft schon Kleinste Quadrate in jeder Art: hier ist die Quantilregression kein Gewinn, sondern ein Umweg (gilt, wenn die Streuung einer bekannten Gruppe folgt)."
+            text += f" Mit einem s je Art ({_groups_text(g, welt)}) trifft schon Kleinste Quadrate in jeder Art: hier ist die Quantilregression kein Gewinn, sondern ein Umweg (gilt, wenn die Streuung einer bekannten Gruppe folgt und die Fehler auf der Log-Skala etwa normalverteilt sind)."
         if welt == C.WELT_A and tau != 0.5:
             lim = A.ols_limit_coverage_a(tau, S.grid_ab(), lambda x: S.sd_ab(C.WELT_A, x))
             lg = [float(np.mean(lim[i])) for i in S.groups_ab()]

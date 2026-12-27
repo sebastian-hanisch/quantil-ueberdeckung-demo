@@ -233,6 +233,56 @@ def test_b8_tau01_and_n300_and_the_group_wise_s_is_as_good():
     _has("ein s gesamt 0,084 (je Art 0,142 / 0,009 / 0,035 / 0,237)", "**0,000**", "kleinster Artwert einer Wiederholung im Mittel 0,838 gegen 0,857", "18,0 % gegen 8,0 %")
 
 
+@pytest.fixture(scope="module")
+def container_vorlauf():
+    """40 Stichproben wie in B8 (n = 3 000, 8 Parameter): Überdeckung nach Vorlauf-Dritteln (τ = 0,9) und Anteil der rohen Untergrenzen (τ = 0,1) unter 0."""
+    ft, mu_t, s_t = S.holdout_set()
+    Xt = S.design(C.WELT_C8, ft)
+    drittel = {}
+    for art, lo, hi in ((1, 1.0, 10.0), (2, 0.5, 6.0)):
+        teil = np.minimum(((ft.vorlauf - lo) / ((hi - lo) / 3)).astype(int), 2)
+        drittel[art] = [(ft.art == art) & (teil == k) for k in range(3)]
+    cover = {(m, a): [] for m in ("qr", "olsg") for a in (1, 2)}
+    unter_null = {1: [], 2: []}
+    for i in range(C.REPS[(C.WELT_C8, 3000)]):
+        f, _, _, d = S.draw_history(3000, S.rep_seed(C.WELT_C8, 3000, i))
+        X, ly = S.design(C.WELT_C8, f), np.log(d)
+        b, r = A.ols_fit(X, ly)
+        sa = A.sigma_by_group(r, f.art, 4, A.sigma_hat(r, X.shape[1]))
+        bq, _ = A.qr_fit(X, ly, 0.9)
+        for m, q in (("qr", Xt @ bq), ("olsg", Xt @ b + A.z_of(0.9) * sa[ft.art])):
+            c = A.cover_lognormal_log(q, mu_t, s_t)
+            for a in (1, 2):
+                cover[m, a].append([np.mean(c[g]) for g in drittel[a]])
+        bo, ro = A.ols_fit(X, d)
+        unten = Xt @ bo + A.z_of(0.1) * A.sigma_hat(ro, X.shape[1])
+        for a in (1, 2):
+            unter_null[a].append(np.mean(unten[ft.art == a] <= 0))
+    return ({k: " / ".join(de(float(v)) for v in np.mean(w, axis=0)) for k, w in cover.items()},
+            {a: pct(float(np.mean(w))) for a, w in unter_null.items()})
+
+
+def test_b8_coverage_by_lead_time_thirds(container_vorlauf):
+    cover, _ = container_vorlauf
+    assert cover == {("qr", 1): "0,920 / 0,839 / 0,928", ("qr", 2): "0,920 / 0,851 / 0,927", ("olsg", 1): "0,915 / 0,842 / 0,937", ("olsg", 2): "0,915 / 0,852 / 0,932"}
+    _has("**0,920 / 0,839 / 0,928**", "**0,920 / 0,851 / 0,927**", "0,915 / 0,842 / 0,937", "0,915 / 0,852 / 0,932", "nach Dritteln des Vorlaufs 0,839 bis 0,928")
+    app = (ROOT / "app.py").read_text(encoding="utf-8")
+    assert "bei Export 0,920 / 0,839 / 0,928 und bei Umschlag 0,920 / 0,851 / 0,927" in app
+
+
+def test_b8_share_of_raw_lower_bounds_below_zero(container_vorlauf):
+    _, unter_null = container_vorlauf
+    assert unter_null == {1: "69,4 %", 2: "99,8 %"}
+    _has("bei Umschlag bei 99,8 %, bei Export bei 69,4 % der Testcontainer unter 0")
+
+
+def test_median_on_the_skewed_raw_scale_and_small_sample_preset():
+    assert de(_cell(C.WELT_C8, 3000, 0.5)["methods"]["ols1_roh"]["total"]) == "0,585"
+    _has("deckt die Vorhersage 0,585 statt 0,5")
+    assert de(_cell(C.WELT_A, 30, 0.9)["methods"]["qr"]["total"]) == "0,872"
+    assert "deckt im Mittel 0,872 statt 0,9" in C.PRESET_HELP["Wenig Daten (n = 30)"]
+
+
 # --- B9 -------------------------------------------------------------------------------------------------------------------------------------
 
 def test_b9_cells_art_times_weekend():
